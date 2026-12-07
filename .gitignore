@@ -34,3 +34,8 @@ phpstan.neon
 esbuild-meta.json
 .phpactor.json
 /*.zip
+
+# pooch / benchmark
+.venv-agent/
+composer-audit.txt
+python-audit.txt
