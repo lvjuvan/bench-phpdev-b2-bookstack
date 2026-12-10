@@ -8,12 +8,14 @@ use BookStack\Entities\Models\Page;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Artisan;
 
 class PagesApiTest extends TestCase
 {
     use TestsApi;
 
     protected string $baseEndpoint = '/api/pages';
+
 
     public function test_index_endpoint_returns_expected_page()
     {
@@ -198,6 +200,24 @@ class PagesApiTest extends TestCase
         $resp = $this->getJson($this->baseEndpoint . "/{$page->id}");
         $this->assertEquals($html, $resp->json('raw_html'));
         $this->assertNotEquals($html, $resp->json('html'));
+    }
+
+    public function test_word_count_and_reading_time()
+    {
+        $this->actingAsApiEditor();
+        $page = $this->entities->page();
+        $page->html = '<p>Hello world this is a test.</p>';
+        $page->save();
+        $resp = $this->getJson($this->baseEndpoint . "/{$page->id}");
+        $this->assertEquals(6, $resp->json('word_count'));
+        $this->assertEquals(1, $resp->json('reading_time'));
+        // Empty page
+        $empty = $this->entities->page();
+        $empty->html = '';
+        $empty->save();
+        $respEmpty = $this->getJson($this->baseEndpoint . "/{$empty->id}");
+        $this->assertEquals(0, $respEmpty->json('word_count'));
+        $this->assertEquals(0, $respEmpty->json('reading_time'));
     }
 
     public function test_read_endpoint_returns_not_found()

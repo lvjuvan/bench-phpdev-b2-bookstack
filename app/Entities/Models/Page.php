@@ -141,6 +141,11 @@ class Page extends BookChild
         $refreshed->setHidden(array_diff($refreshed->getHidden(), ['html', 'markdown']));
         $refreshed->setAttribute('raw_html', $refreshed->html);
         $refreshed->setAttribute('html', (new PageContent($refreshed))->render());
+        $plainText = strip_tags($refreshed->raw_html);
+        $wordCount = preg_match_all('/\b\w+\b/', $plainText, $matches);
+        $refreshed->setAttribute('word_count', $wordCount);
+        $readingTime = $wordCount > 0 ? (int) ceil($wordCount / 200) : 0;
+        $refreshed->setAttribute('reading_time', $readingTime);
 
         return $refreshed;
     }

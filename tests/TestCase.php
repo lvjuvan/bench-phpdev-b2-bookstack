@@ -29,10 +29,11 @@ use Tests\Helpers\TestServiceProvider;
 use Tests\Helpers\UserRoleProvider;
 
 abstract class TestCase extends BaseTestCase
-{
-    use CreatesApplication;
-    use DatabaseTransactions;
-    use TestsHtml;
+    {
+        protected static bool $seeded = false;
+        use CreatesApplication;
+        use DatabaseTransactions;
+        use TestsHtml;
 
     protected EntityProvider $entities;
     protected UserRoleProvider $users;
@@ -47,7 +48,11 @@ abstract class TestCase extends BaseTestCase
         $this->files = new FileProvider();
 
         parent::setUp();
+        if (!self::$seeded) {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--database' => 'mysql_testing', '--force' => true]);
 
+            self::$seeded = true;
+        }
         // We can uncomment the below to run tests with failings upon deprecations.
         // Can't leave on since some deprecations can only be fixed upstream.
          // $this->withoutDeprecationHandling();
