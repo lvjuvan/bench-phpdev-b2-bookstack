@@ -27,7 +27,8 @@ class PageApiController extends ApiController
             'markdown'   => ['required_without:html', 'string'],
             'tags'       => ['array'],
             'priority'   => ['integer'],
-            'changelog'  => ['string', 'min:1', 'max:180'],
+                'changelog'  => ['string', 'min:1', 'max:180'],
+                'review_at' => ['nullable', 'date', 'date_format:Y-m-d'],
         ],
         'update' => [
             'book_id'    => ['integer'],
@@ -37,7 +38,8 @@ class PageApiController extends ApiController
             'markdown'   => ['string'],
             'tags'       => ['array'],
             'priority'   => ['integer'],
-            'changelog'  => ['string', 'min:1', 'max:180'],
+                'changelog'  => ['string', 'min:1', 'max:180'],
+                'review_at' => ['nullable', 'date', 'date_format:Y-m-d'],
         ],
     ];
 
@@ -83,9 +85,28 @@ class PageApiController extends ApiController
             $parent = $this->entityQueries->chapters->findVisibleByIdOrFail(intval($request->input('chapter_id')));
         } else {
             $parent = $this->entityQueries->books->findVisibleByIdOrFail(intval($request->input('book_id')));
-        }
-        $this->checkOwnablePermission(Permission::PageCreate, $parent);
+    }
 
+    /**
++    * Get pages with a review date due (today or earlier).
++    */
++    public function reviewDue(): JsonResponse
++    {
++        $pages = $this->queries->visibleForList()
++            ->whereNotNull('review_at')
++            ->whereDate('review_at', '<=', now())
++            ->orderBy('review_at', 'asc')
++            ->addSelect(['created_by', 'updated_by', 'revision_count', 'editor']);
++
++        return $this->apiListingResponse($pages, [
++            'id', 'book_id', 'chapter_id', 'name', 'slug', 'priority',
++            'draft', 'template',
++            'created_at', 'updated_at',
++            'created_by', 'updated_by', 'owned_by',
++        ]);
++    }
++
++    /**
         $draft = $this->pageRepo->getNewDraftPage($parent);
         $this->pageRepo->publishDraft($draft, $validated);
 
@@ -152,7 +173,28 @@ class PageApiController extends ApiController
             } catch (Exception $exception) {
                 if ($exception instanceof  PermissionsException) {
                     $this->showPermissionError();
-                }
+    }
+
+    /**
++    * Get pages with a review date due (today or earlier).
++    */
++    public function reviewDue(): JsonResponse
++    {
++        $pages = $this->queries->visibleForList()
++            ->whereNotNull('review_at')
++            ->whereDate('review_at', '<=', now())
++            ->orderBy('review_at', 'asc')
++            ->addSelect(['created_by', 'updated_by', 'revision_count', 'editor']);
++
++        return $this->apiListingResponse($pages, [
++            'id', 'book_id', 'chapter_id', 'name', 'slug', 'priority',
++            'draft', 'template',
++            'created_at', 'updated_at',
++            'created_by', 'updated_by', 'owned_by',
++        ]);
++    }
+
+    /**
 
                 return $this->jsonError(trans('errors.selected_book_chapter_not_found'));
             }

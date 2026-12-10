@@ -57,5 +57,11 @@
                 <div>{{ trans('entities.pages_is_template') }}</div>
             </div>
         @endif
+        @if($page->review_at && $page->review_at <= now()->format('Y-m-d'))
+            <div class="entity-meta-item">
+                @icon('calendar')
+                <div>Review due: {{ $page->review_at }}</div>
+            </div>
+        @endif
     </div>
 </div>
