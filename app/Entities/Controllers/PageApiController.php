@@ -120,6 +120,13 @@ class PageApiController extends ApiController
             'archived' => $commentTree->getArchived(),
         ]);
 
+        // Compute word count from plain text (no markup)
+        $plainText = $page->text ?? '';
+        $wordCount = str_word_count($plainText);
+        $readingTime = $wordCount > 0 ? (int)ceil($wordCount / 200) : 0;
+        $page->setAttribute('word_count', $wordCount);
+        $page->setAttribute('reading_time', $readingTime);
+
         return response()->json($page);
     }
 

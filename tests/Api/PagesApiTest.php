@@ -170,6 +170,15 @@ class PagesApiTest extends TestCase
                 'name' => $page->ownedBy->name,
             ],
         ]);
+
+        // Verify word count and reading time fields are present and correct
+        $plainText = $page->text ?? '';
+        $wordCount = str_word_count($plainText);
+        $readingTime = $wordCount > 0 ? (int)ceil($wordCount / 200) : 0;
+        $resp->assertJsonFragment([
+            'word_count'   => $wordCount,
+            'reading_time' => $readingTime,
+        ]);
     }
 
     public function test_read_endpoint_provides_rendered_html()
