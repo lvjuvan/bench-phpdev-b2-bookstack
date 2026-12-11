@@ -15,17 +15,17 @@ class SearchApiController extends ApiController
 {
     protected array $rules = [
         'all' => [
-            'query' => ['required'],
+            'query' => ['sometimes'],
             'page'  => ['integer', 'min:1'],
             'count' => ['integer', 'min:1', 'max:100'],
         ],
         'book' => [
-            'query' => ['required'],
+            'query' => ['sometimes'],
             'page'  => ['integer', 'min:1'],
             'count' => ['integer', 'min:1', 'max:100'],
         ],
         'chapter' => [
-            'query' => ['required'],
+            'query' => ['sometimes'],
             'page'  => ['integer', 'min:1'],
             'count' => ['integer', 'min:1', 'max:100'],
         ],

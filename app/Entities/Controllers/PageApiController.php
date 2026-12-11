@@ -28,6 +28,7 @@ class PageApiController extends ApiController
             'tags'       => ['array'],
             'priority'   => ['integer'],
             'changelog'  => ['string', 'min:1', 'max:180'],
+            'review_at'  => ['date', 'nullable'],
         ],
         'update' => [
             'book_id'    => ['integer'],
@@ -38,6 +39,7 @@ class PageApiController extends ApiController
             'tags'       => ['array'],
             'priority'   => ['integer'],
             'changelog'  => ['string', 'min:1', 'max:180'],
+            'review_at'  => ['date', 'nullable'],
         ],
     ];
 
@@ -61,6 +63,26 @@ class PageApiController extends ApiController
             'draft', 'template',
             'created_at', 'updated_at',
             'created_by', 'updated_by', 'owned_by',
+        ]);
+    }
+
+    /**
+     * Get pages whose review date is due (today or earlier).
+     */
+    public function reviewDue(): JsonResponse
+    {
+        $pages = $this->queries->visibleForList()
+            ->whereNotNull('review_at')
+            ->whereDate('review_at', '<=', date('Y-m-d'))
+            ->orderBy('review_at', 'asc')
+            ->addSelect(['created_by', 'updated_by', 'revision_count', 'editor', 'review_at']);
+
+        return $this->apiListingResponse($pages, [
+            'id', 'book_id', 'chapter_id', 'name', 'slug', 'priority',
+            'draft', 'template',
+            'created_at', 'updated_at',
+            'created_by', 'updated_by', 'owned_by',
+            'review_at',
         ]);
     }
 

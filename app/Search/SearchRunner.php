@@ -383,6 +383,32 @@ class SearchRunner
         }
     }
 
+    // New filter for pages with review date due (today or earlier)
+    protected function filterReviewDue(EloquentBuilder $query, string $input, bool $negated)
+    {
+        $today = date('Y-m-d');
+        if ($negated) {
+            $query->where(function ($q) use ($today) {
+                $q->whereNull('review_at')->orWhere('review_at', '>', $today);
+            });
+        } else {
+            $query->whereNotNull('review_at')->whereDate('review_at', '<=', $today);
+        }
+    }
+
+    // New filter for pages with review before a specific date
+    protected function filterReviewBefore(EloquentBuilder $query, string $input, bool $negated)
+    {
+        $date = $input; // expects YYYY-MM-DD
+        if ($negated) {
+            $query->where(function ($q) use ($date) {
+                $q->whereNull('review_at')->orWhere('review_at', '>', $date);
+            });
+        } else {
+            $query->whereNotNull('review_at')->whereDate('review_at', '<=', $date);
+        }
+    }
+
     protected function filterInName(EloquentBuilder $query, string $input, bool $negated)
     {
         $this->applyNegatableWhere($query, $negated, 'name', 'like', '%' . $input . '%');

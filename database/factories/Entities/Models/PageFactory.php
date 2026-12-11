@@ -30,6 +30,7 @@ class PageFactory extends Factory
             'revision_count' => 1,
             'editor'         => 'wysiwyg',
             'priority'       => 1,
+            'review_at'      => null,
         ];
     }
 }

@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Route;
 // Main Entity Routes
 
 Route::get('pages', [EntityControllers\PageApiController::class, 'list']);
+Route::get('pages/review-due', [EntityControllers\PageApiController::class, 'reviewDue']);
 Route::post('pages', [EntityControllers\PageApiController::class, 'create']);
 Route::get('pages/{id}', [EntityControllers\PageApiController::class, 'read']);
 Route::put('pages/{id}', [EntityControllers\PageApiController::class, 'update']);

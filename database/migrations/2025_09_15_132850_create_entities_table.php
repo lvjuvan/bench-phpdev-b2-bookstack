@@ -20,6 +20,7 @@ return new class extends Migration
             $table->unsignedBigInteger('book_id')->nullable()->index();
             $table->unsignedBigInteger('chapter_id')->nullable()->index();
             $table->unsignedInteger('priority')->nullable();
+            $table->date('review_at')->nullable();
 
             $table->timestamp('created_at')->nullable();
             $table->timestamp('updated_at')->nullable()->index();

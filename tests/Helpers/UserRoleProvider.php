@@ -31,7 +31,12 @@ class UserRoleProvider
     {
         if ($this->editor === null) {
             $editorRole = Role::getRole('editor');
-            $this->editor = $editorRole->users->first();
+            $this->editor = $editorRole->users()->first();
+            // If no editor user exists, create one and attach the role
+            if (is_null($this->editor)) {
+                $this->editor = User::factory()->create();
+                $this->editor->attachRole($editorRole);
+            }
         }
 
         return $this->editor;
